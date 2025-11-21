@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NilaiKu - Platform Penghitung Nilai</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary-yellow: #FAB700;
+            --primary-black: #222222;
+            --light-gray: #F9F9FF;
+            --font-gray: #7777A1;
+            --white: #FFFFFF;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 2px 8px rgba(34, 34, 34, 0.08);
+            --shadow-md: 0 4px 20px rgba(34, 34, 34, 0.12);
+            --shadow-lg: 0 8px 40px rgba(34, 34, 34, 0.16);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--light-gray) 0%, #FFFFFF 100%);
+            min-height: 100vh;
+            color: var(--primary-black);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        .hero-header {
+            background: linear-gradient(135deg, var(--primary-black) 0%, #333333 100%);
+            color: var(--white);
+            padding: 20px 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(250, 183, 0, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .hero-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-yellow);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(250, 183, 0, 0.3);
+            flex-shrink: 0;
+        }
+
+        .hero-header p {
+            font-size: 0.8rem;
+            opacity: 0.92;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-hero {
+            background: var(--primary-yellow);
+            color: var(--primary-black);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 3px 12px rgba(250, 183, 0, 0.3);
+            white-space: nowrap;
+            flex: 0 1 auto;
+        }
+
+        .btn-hero:active {
+            transform: scale(0.95);
+        }
+
+        .main-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(250, 183, 0, 0.1);
+            width: 100%;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid var(--primary-yellow);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary-black);
+        }
+
+        .card-title i {
+            color: var(--primary-yellow);
+            font-size: 1rem;
+        }
+
+        .kkm-container {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(250, 183, 0, 0.1) 0%, rgba(250, 183, 0, 0.05) 100%);
+            border-radius: 10px;
+            border: 2px solid var(--primary-yellow);
+        }
+
+        .kkm-container label {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8rem;
+            color: var(--primary-black);
+            margin-bottom: 8px;
+        }
+
+        .kkm-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .kkm-container input {
+            width: 60px;
+            padding: 8px;
+            border: 3px solid var(--primary-yellow);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: center;
+            background: var(--white);
+            color: var(--primary-black);
+        }
+
+        .kkm-hint {
+            font-size: 0.7rem;
+            color: var(--font-gray);
+            flex: 1;
+        }
+
+        .table-container {
+            margin-bottom: 12px;
+            border: 2px solid rgba(250, 183, 0, 0.2);
+            border-radius: 10px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 32px 1fr 60px 50px 40px;
+            background: linear-gradient(135deg, var(--primary-yellow) 0%, #FFC933 100%);
+            padding: 8px 6px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: var(--primary-black);
+            gap: 4px;
+            min-width: 100%;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 32px 1fr 60px 50px 40px;
+            padding: 8px 6px;
+            align-items: center;
+            border-bottom: 1px solid rgba(250, 183, 0, 0.1);
+            gap: 4px;
+            min-width: 100%;
+        }
+
+        .row-number {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, var(--primary-yellow), #FFC933);
+            color: var(--primary-black);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .table-row input {
+            width: 100%;
+            padding: 6px 4px;
+            border: 2px solid #e5e5e5;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            background: var(--white);
+            color: var(--primary-black);
+        }
+
+        .table-row input:focus {
+            outline: none;
+            border-color: var(--primary-yellow);
+            box-shadow: 0 0 0 2px rgba(250, 183, 0, 0.1);
+        }
+
+        .table-row input[type="number"] {
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .status-indicator {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            margin: auto;
+        }
+
+        .status-pass {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .status-fail {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-delete-row {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #dc2626;
+            border: none;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-delete-row:active {
+            transform: scale(0.9);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .action-buttons .btn:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-yellow), #FFC933);
+            color: var(--primary-black);
+            box-shadow: 0 4px 15px rgba(250, 183, 0, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary-black);
+            border: 2px solid var(--primary-yellow);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-gray) 100%);
+            border: 2px solid rgba(250, 183, 0, 0.2);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-yellow), #FFC933);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 6px 0;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--font-gray);
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 180px;
+            margin-top: 10px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+
+        .status-badge.cemerlang {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #047857;
+        }
+
+        .status-badge.baik {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+        }
+
+        .status-badge.cukup {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #b45309;
+        }
+
+        .status-badge.perlu-usaha {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #b91c1c;
+        }
+
+        .badges-container {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .achievement-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: linear-gradient(135deg, var(--primary-yellow), #FFC933);
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--primary-black);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: var(--white);
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            animation: slideInUp 0.3s ease;
+            border-left: 4px solid var(--primary-yellow);
+            font-size: 0.8rem;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.info { border-left-color: var(--primary-yellow); }
+
+        .toast i {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .toast-text {
+            flex: 1;
+            font-size: 0.75rem;
+        }
+
+        .motivasi-card {
+            background: linear-gradient(135deg, var(--primary-black) 0%, #333333 100%);
+            color: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .motivasi-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .motivasi-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-yellow);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--primary-black);
+        }
+
+        .motivasi-header h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .motivasi-text {
+            font-size: 0.75rem;
+            line-height: 1.6;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        #pdfContent {
+            display: none;
+        }
+
+        /* Tablet */
+        @media (min-width: 600px) {
+            .container {
+                padding: 16px;
+                max-width: 720px;
+            }
+
+            .hero-header {
+                padding: 28px 20px;
+            }
+
+            .hero-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .logo-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 1.3rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .action-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .action-buttons .btn:last-child {
+                grid-column: auto;
+            }
+
+            .table-header, .table-row {
+                grid-template-columns: 40px 2fr 80px 60px 50px;
+                gap: 6px;
+            }
+        }
+
+        /* Desktop */
+        @media (min-width: 1024px) {
+            body {
+                font-size: 15px;
+            }
+
+            .container {
+                padding: 20px;
+                max-width: 1200px;
+            }
+
+            .hero-header {
+                padding: 40px 30px;
+                border-radius: 16px;
+            }
+
+            .hero-header h1 {
+                font-size: 2.2rem;
+                gap: 12px;
+            }
+
+            .logo-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.6rem;
+            }
+
+            .hero-header p {
+                font-size: 0.95rem;
+            }
+
+            .btn-hero {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+
+            .main-grid {
+                display: grid;
+                grid-template-columns: 1.5fr 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .table-header, .table-row {
+                grid-template-columns: 50px 2fr 90px 70px 60px;
+                padding: 12px 10px;
+                font-size: 0.8rem;
+                gap: 8px;
+            }
+
+            .row-number {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+
+            .status-indicator {
+                width: 26px;
+                height: 26px;
+                font-size: 0.75rem;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 0.85rem;
+            }
+
+            .stat-icon {
+                font-size: 1.8rem;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+
+            .toast {
+                right: 20px;
+                left: auto;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero-header">
+            <div class="hero-content">
+                <h1>
+                    <div class="logo-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    NilaiKu
+                </h1>
+                <p>Platform Digital untuk Penghitungan dan Analisis Nilai Akademik Siswa</p>
+                <div class="hero-actions">
+                    <button class="btn-hero" onclick="saveData()">
+                        <i class="fas fa-save"></i>
+                        Simpan
+                    </button>
+                    <button class="btn-hero" onclick="exportPDF()">
+                        <i class="fas fa-file-pdf"></i>
+                        PDF
+                    </button>
+                    <button class="btn-hero" onclick="shareResults()">
+                        <i class="fas fa-share-alt"></i>
+                        Bagikan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-edit"></i>
+                        Input Data Nilai
+                    </h2>
+                </div>
+
+                <div class="kkm-container">
+                    <label>
+                        <i class="fas fa-flag-checkered"></i>
+                        <strong>Nilai KKM:</strong>
+                    </label>
+                    <div class="kkm-input-group">
+                        <input type="number" id="kkmInput" value="75" min="0" max="100" onchange="updateKKMStatus()">
+                        <span class="kkm-hint">Standar kelulusan</span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <div>No.</div>
+                        <div>Mata Pelajaran</div>
+                        <div>Nilai</div>
+                        <div>Status</div>
+                        <div>Aksi</div>
+                    </div>
+                    <div id="tableBody">
+                        <div class="table-row">
+                            <div class="row-number">1</div>
+                            <input type="text" placeholder="Bahasa Indonesia" class="mapel-nama" onchange="updateKKMStatus()">
+                            <input type="number" placeholder="0-100" min="0" max="100" class="mapel-nilai" onchange="updateKKMStatus()">
+                            <div class="status-indicator" data-status=""></div>
+                            <button class="btn-delete-row" onclick="hapusMapel(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="tambahMapel()">
+                        <i class="fas fa-plus"></i> Tambah
+                    </button>
+                    <button class="btn btn-primary" onclick="hitungNilai()">
+                        <i class="fas fa-calculator"></i> Hitung
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Statistik Nilai
+                    </h2>
+                </div>
+
+                <div class="stat-card" style="margin-bottom: 12px;">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy" style="color: var(--primary-yellow);"></i>
+                    </div>
+                    <div class="stat-value" id="statNilai">0.00</div>
+                    <div class="stat-label" style="margin-bottom: 6px;">Rata-Rata Nilai</div>
+                    <div class="status-badge" id="quickStatus">
+                        <span>Belum dihitung</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book-open" style="color: var(--primary-yellow);"></i>
+                        </div>
+                        <div class="stat-value" id="statMapel">0</div>
+                        <div class="stat-label">Mapel</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                        </div>
+                        <div class="stat-value" id="statMax" style="background: linear-gradient(135deg, #059669, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0</div>
+                        <div class="stat-label">Nilai Tertinggi</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down" style="color: #ef4444;"></i>
+                        </div>
+                        <div class="stat-value" id="statMin" style="background: linear-gradient(135deg, #dc2626, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0</div>
+                        <div class="stat-label">Nilai Terendah</div>
+                    </div>
+                </div>
+
+                <div id="badgesContainer" style="margin-top: 12px;">
+                    <strong style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 0.8rem;">
+                        <i class="fas fa-medal" style="color: var(--primary-yellow);"></i> Pencapaian
+                    </strong>
+                    <div class="badges-container" id="achievementBadges">
+                        <div style="color: var(--font-gray); font-size: 0.7rem;">Hitung untuk membuka!</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 12px;">
+                    <strong style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 0.8rem;">
+                        <i class="fas fa-chart-pie" style="color: var(--primary-yellow);"></i> Visualisasi
+                    </strong>
+                    <div class="chart-container">
+                        <canvas id="quickChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultSection" style="display: none;">
+            <div class="card" style="margin-bottom: 12px;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-analytics"></i>
+                        Analisis Lengkap
+                    </h2>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="stat-card">
+                        <div style="font-size: 1.1rem; color: var(--primary-yellow);"><i class="fas fa-calculator"></i></div>
+                        <div class="stat-value" style="font-size: 1.4rem;" id="detailRataRata">0.00</div>
+                        <div class="stat-label">Rata-Rata</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div style="font-size: 1.1rem; color: var(--primary-yellow);"><i class="fas fa-percentage"></i></div>
+                        <div class="stat-value" style="font-size: 1.4rem;" id="detailPersentase">0%</div>
+                        <div class="stat-label">Persentase</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div style="font-size: 1.1rem; color: #10b981;"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-value" style="font-size: 1.4rem; background: linear-gradient(135deg, #059669, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="detailLulus">0</div>
+                        <div class="stat-label">Lulus KKM</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div style="font-size: 1.1rem; color: #ef4444;"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-value" style="font-size: 1.4rem; background: linear-gradient(135deg, #dc2626, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="detailTidakLulus">0</div>
+                        <div class="stat-label">Belum Lulus</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Perbandingan Nilai
+                        </h2>
+                    </div>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Distribusi Kategori
+                        </h2>
+                    </div>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="motivasi-card">
+                <div class="motivasi-header">
+                    <div class="motivasi-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Pesan Motivasi</h3>
+                </div>
+                <div class="motivasi-text" id="motivasiText"></div>
+            </div>
+        </div>
+
+        <div id="pdfContent">
+            <div style="padding: 40px; font-family: Arial, sans-serif; background: white;">
+                <h1 style="text-align: center; color: #222222; border-bottom: 4px solid #FAB700; padding-bottom: 20px;">
+                    📊 LAPORAN NILAI - NILAIKU
+                </h1>
+                <div id="pdfData"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowCounter = 1;
+        let barChartInstance = null;
+        let pieChartInstance = null;
+        let quickChartInstance = null;
+
+        const motivasiData = {
+            cemerlang: [
+                "Prestasi yang luar biasa! Nilai rata-rata di atas 92 menunjukkan dedikasi dan kerja keras yang konsisten. Anda telah mencapai kategori CEMERLANG dengan pemahaman mendalam terhadap materi pembelajaran.",
+                "Hasil yang sangat memuaskan! Anda telah membuktikan kemampuan akademik yang cemerlang dengan nilai di atas 92. Jadikan pencapaian ini sebagai motivasi untuk terus berkembang.",
+                "Pencapaian yang membanggakan! Nilai rata-rata Anda mencerminkan pemahaman yang sangat mendalam dan komitmen tinggi terhadap pembelajaran.",
+            ],
+            baik: [
+                "Prestasi yang baik! Nilai rata-rata antara 85-92 menunjukkan pemahaman yang solid terhadap materi pembelajaran. Anda sudah berada di jalur yang tepat.",
+                "Hasil yang positif dan konsisten! Nilai Anda mencerminkan usaha yang baik dalam proses pembelajaran. Tingkatkan sedikit lagi untuk mencapai cemerlang!",
+                "Kinerja yang memuaskan! Dengan nilai rata-rata di kisaran 85-92, Anda menunjukkan komitmen terhadap pendidikan.",
+            ],
+            cukup: [
+                "Nilai rata-rata antara 75-84 menunjukkan bahwa masih ada ruang untuk peningkatan signifikan. Evaluasi metode belajar Anda dan tingkatkan konsistensi.",
+                "Hasil yang cukup baik, namun potensi Anda jauh lebih besar. Fokuskan energi pada pemahaman konsep fundamental.",
+                "Pencapaian ini adalah titik awal untuk perbaikan menuju prestasi lebih tinggi. Buat jadwal belajar yang terstruktur.",
+            ],
+            perluUsaha: [
+                "Nilai rata-rata di bawah 75 mengindikasikan perlunya evaluasi serius terhadap strategi belajar Anda. Jangan berkecil hati - setiap kesulitan adalah kesempatan untuk belajar.",
+                "Hasil ini menunjukkan bahwa Anda memerlukan dukungan tambahan. Identifikasi akar masalah, tingkatkan disiplin belajar, dan jangan ragu untuk meminta bantuan.",
+                "Situasi ini memerlukan perhatian khusus dan tindakan korektif segera. Evaluasi kebiasaan belajar dan fokus pada penguasaan konsep dasar.",
+            ]
+        };
+
+        function launchConfetti() {
+            const duration = 2500;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 50, zIndex: 10000 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                const particleCount = 30 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.2, 0.4), y: Math.random() - 0.2 },
+                    colors: ['#FAB700', '#FFD700', '#FFA500']
+                }));
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.6, 0.8), y: Math.random() - 0.2 },
+                    colors: ['#FAB700', '#FFD700', '#FFA500']
+                }));
+            }, 250);
+        }
+
+        window.addEventListener('load', function() {
+            loadData();
+            updateKKMStatus();
+        });
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            
+            const colors = {
+                success: '#10b981',
+                error: '#ef4444',
+                info: '#FAB700'
+            };
+            
+            toast.innerHTML = `
+                <i class="fas ${icons[type]}" style="color: ${colors[type]};"></i>
+                <div class="toast-text">
+                    <strong>${type === 'success' ? 'Berhasil!' : type === 'error' ? 'Error!' : 'Info'}</strong>
+                    <div style="opacity: 0.8;">${message}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOutDown 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function updateKKMStatus() {
+            const kkm = parseFloat(document.getElementById('kkmInput').value) || 75;
+            const rows = document.querySelectorAll('.table-row');
+            
+            rows.forEach(row => {
+                const nilai = parseFloat(row.querySelector('.mapel-nilai').value);
+                const status = row.querySelector('.status-indicator');
+                
+                if (!isNaN(nilai) && nilai >= 0 && nilai <= 100) {
+                    if (nilai >= kkm) {
+                        status.className = 'status-indicator status-pass';
+                        status.innerHTML = '<i class="fas fa-check"></i>';
+                    } else {
+                        status.className = 'status-indicator status-fail';
+                        status.innerHTML = '<i class="fas fa-times"></i>';
+                    }
+                } else {
+                    status.className = 'status-indicator';
+                    status.innerHTML = '';
+                }
+            });
+        }
+
+        function tambahMapel() {
+            rowCounter++;
+            const tableBody = document.getElementById('tableBody');
+            const newRow = document.createElement('div');
+            newRow.className = 'table-row';
+            newRow.innerHTML = `
+                <div class="row-number">${rowCounter}</div>
+                <input type="text" placeholder="Nama Mapel" class="mapel-nama" onchange="updateKKMStatus()">
+                <input type="number" placeholder="0-100" min="0" max="100" class="mapel-nilai" onchange="updateKKMStatus()">
+                <div class="status-indicator"></div>
+                <button class="btn-delete-row" onclick="hapusMapel(this)"><i class="fas fa-trash"></i></button>
+            `;
+            tableBody.appendChild(newRow);
+            newRow.querySelector('.mapel-nama').focus();
+            showToast('Baris baru ditambahkan', 'success');
+        }
+
+        function hapusMapel(btn) {
+            const tableBody = document.getElementById('tableBody');
+            if (tableBody.children.length > 1) {
+                btn.closest('.table-row').remove();
+                updateRowNumbers();
+                updateKKMStatus();
+                rowCounter--;
+                showToast('Baris dihapus', 'info');
+            } else {
+                showToast('Minimal 1 mata pelajaran!', 'error');
+            }
+        }
+
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('.table-row');
+            rows.forEach((row, index) => {
+                row.querySelector('.row-number').textContent = index + 1;
+            });
+        }
+
+        function hitungNilai() {
+            const rows = document.querySelectorAll('.table-row');
+            const kkm = parseFloat(document.getElementById('kkmInput').value) || 75;
+            let totalNilai = 0, jumlahMapel = 0, nilaiArray = [], mapelData = [], lulusKKM = 0, tidakLulus = 0;
+            
+            rows.forEach((row) => {
+                const nama = row.querySelector('.mapel-nama').value.trim();
+                const nilai = parseFloat(row.querySelector('.mapel-nilai').value);
+                
+                if (nama && !isNaN(nilai) && nilai >= 0 && nilai <= 100) {
+                    totalNilai += nilai;
+                    jumlahMapel++;
+                    nilaiArray.push(nilai);
+                    mapelData.push({ nama, nilai });
+                    if (nilai >= kkm) lulusKKM++; else tidakLulus++;
+                }
+            });
+            
+            if (jumlahMapel === 0) {
+                showToast('Isi minimal 1 mata pelajaran!', 'error');
+                return;
+            }
+            
+            const rataRata = totalNilai / jumlahMapel;
+            const nilaiMax = Math.max(...nilaiArray);
+            const nilaiMin = Math.min(...nilaiArray);
+            
+            document.getElementById('statNilai').textContent = rataRata.toFixed(2);
+            document.getElementById('statMapel').textContent = jumlahMapel;
+            document.getElementById('statMax').textContent = nilaiMax;
+            document.getElementById('statMin').textContent = nilaiMin;
+            document.getElementById('detailRataRata').textContent = rataRata.toFixed(2);
+            document.getElementById('detailPersentase').textContent = rataRata.toFixed(0) + '%';
+            document.getElementById('detailLulus').textContent = lulusKKM;
+            document.getElementById('detailTidakLulus').textContent = tidakLulus;
+            
+            let status, badge, jenisMotivasi;
+            if (rataRata > 92) {
+                status = 'CEMERLANG';
+                badge = 'cemerlang';
+                jenisMotivasi = 'cemerlang';
+                launchConfetti();
+            } else if (rataRata >= 85) {
+                status = 'BAIK';
+                badge = 'baik';
+                jenisMotivasi = 'baik';
+                launchConfetti();
+            } else if (rataRata >= 75) {
+                status = 'CUKUP';
+                badge = 'cukup';
+                jenisMotivasi = 'cukup';
+            } else {
+                status = 'PERLU USAHA';
+                badge = 'perlu-usaha';
+                jenisMotivasi = 'perluUsaha';
+            }
+            
+            const quickStatus = document.getElementById('quickStatus');
+            quickStatus.className = `status-badge ${badge}`;
+            quickStatus.innerHTML = `<i class="fas fa-star"></i> ${status}`;
+            
+            generateAchievements(rataRata, nilaiMax, nilaiMin, jumlahMapel, lulusKKM);
+            
+            const motivasiList = motivasiData[jenisMotivasi];
+            const motivasi = motivasiList[Math.floor(Math.random() * motivasiList.length)];
+            document.getElementById('motivasiText').textContent = motivasi;
+            
+            updateCharts(mapelData, rataRata, kkm);
+            
+            document.getElementById('resultSection').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+            
+            showToast('Perhitungan selesai!', 'success');
+        }
+
+        function generateAchievements(rataRata, nilaiMax, nilaiMin, jumlahMapel, lulusKKM) {
+            const container = document.getElementById('achievementBadges');
+            container.innerHTML = '';
+            
+            const achievements = [];
+            if (rataRata > 92) achievements.push({ icon: '🏆', text: 'Cemerlang' });
+            if (rataRata >= 90) achievements.push({ icon: '⭐', text: 'Emas' });
+            if (nilaiMax === 100) achievements.push({ icon: '💯', text: 'Perfect' });
+            if (jumlahMapel >= 10) achievements.push({ icon: '📚', text: 'Lengkap' });
+            if (lulusKKM === jumlahMapel) achievements.push({ icon: '✅', text: 'All Pass' });
+            if (rataRata >= 85) achievements.push({ icon: '🎯', text: 'Konsisten' });
+            if (nilaiMax - nilaiMin <= 10) achievements.push({ icon: '📊', text: 'Stabil' });
+            
+            achievements.forEach(ach => {
+                const badge = document.createElement('div');
+                badge.className = 'achievement-badge';
+                badge.innerHTML = `<span>${ach.icon}</span> ${ach.text}`;
+                container.appendChild(badge);
+            });
+            
+            if (achievements.length === 0) {
+                container.innerHTML = '<div style="color: var(--font-gray); font-size: 0.7rem;">Tingkatkan prestasi!</div>';
+            }
+        }
+
+        function updateCharts(mapelData, rataRata, kkm) {
+            const textColor = '#222222';
+            const gridColor = '#e5e5e5';
+            
+            const quickCtx = document.getElementById('quickChart').getContext('2d');
+            if (quickChartInstance) quickChartInstance.destroy();
+            
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', 
+                '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'
+            ];
+            
+            quickChartInstance = new Chart(quickCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: mapelData.map(m => m.nama.length > 12 ? m.nama.substring(0, 12) + '...' : m.nama),
+                    datasets: [{
+                        data: mapelData.map(m => m.nilai),
+                        backgroundColor: colors.slice(0, mapelData.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                padding: 6,
+                                font: { size: 9, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            if (barChartInstance) barChartInstance.destroy();
+            
+            barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: mapelData.map(m => m.nama.length > 10 ? m.nama.substring(0, 10) + '...' : m.nama),
+                    datasets: [{
+                        label: 'Nilai',
+                        data: mapelData.map(m => m.nilai),
+                        backgroundColor: mapelData.map(m => m.nilai > 92 ? '#10b981' : m.nilai >= 85 ? '#3b82f6' : m.nilai >= 75 ? '#FAB700' : '#ef4444'),
+                        borderRadius: 8,
+                    }, {
+                        label: 'Rata-Rata',
+                        data: Array(mapelData.length).fill(rataRata),
+                        type: 'line',
+                        borderColor: '#6366f1',
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        borderDash: [5, 3]
+                    }, {
+                        label: 'KKM',
+                        data: Array(mapelData.length).fill(kkm),
+                        type: 'line',
+                        borderColor: '#ef4444',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        borderDash: [4, 4]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: textColor,
+                                font: { size: 9, weight: '600' },
+                                padding: 8,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: textColor,
+                                font: { size: 8 },
+                                stepSize: 20
+                            },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: {
+                                color: textColor,
+                                font: { size: 8 }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+            
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            if (pieChartInstance) pieChartInstance.destroy();
+            
+            const categories = {
+                'Cemerlang': mapelData.filter(m => m.nilai > 92).length,
+                'Baik': mapelData.filter(m => m.nilai >= 85 && m.nilai <= 92).length,
+                'Cukup': mapelData.filter(m => m.nilai >= 75 && m.nilai < 85).length,
+                'Kurang': mapelData.filter(m => m.nilai < 75).length
+            };
+            
+            pieChartInstance = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(categories),
+                    datasets: [{
+                        data: Object.values(categories),
+                        backgroundColor: ['#10b981', '#3b82f6', '#FAB700', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                padding: 8,
+                                font: { size: 9, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function saveData() {
+            const rows = document.querySelectorAll('.table-row');
+            const data = [];
+            rows.forEach(row => {
+                const nama = row.querySelector('.mapel-nama').value;
+                const nilai = row.querySelector('.mapel-nilai').value;
+                if (nama || nilai) data.push({ nama, nilai });
+            });
+            const kkm = document.getElementById('kkmInput').value;
+            localStorage.setItem('nilaiku_data', JSON.stringify({ data, kkm }));
+            showToast('Data tersimpan!', 'success');
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('nilaiku_data');
+            if (!saved) return;
+            
+            const { data, kkm } = JSON.parse(saved);
+            if (kkm) document.getElementById('kkmInput').value = kkm;
+            
+            if (data && data.length > 0) {
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = '';
+                rowCounter = 0;
+                
+                data.forEach((item, index) => {
+                    rowCounter = index + 1;
+                    const newRow = document.createElement('div');
+                    newRow.className = 'table-row';
+                    newRow.innerHTML = `
+                        <div class="row-number">${rowCounter}</div>
+                        <input type="text" placeholder="Nama Mapel" class="mapel-nama" value="${item.nama}" onchange="updateKKMStatus()">
+                        <input type="number" placeholder="0-100" min="0" max="100" class="mapel-nilai" value="${item.nilai}" onchange="updateKKMStatus()">
+                        <div class="status-indicator"></div>
+                        <button class="btn-delete-row" onclick="hapusMapel(this)"><i class="fas fa-trash"></i></button>
+                    `;
+                    tableBody.appendChild(newRow);
+                });
+                updateKKMStatus();
+                showToast('Data dimuat!', 'info');
+            }
+        }
+
+        function resetForm() {
+            if (confirm('⚠️ Hapus semua data?')) {
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = `
+                    <div class="table-row">
+                        <div class="row-number">1</div>
+                        <input type="text" placeholder="Bahasa Indonesia" class="mapel-nama" onchange="updateKKMStatus()">
+                        <input type="number" placeholder="0-100" min="0" max="100" class="mapel-nilai" onchange="updateKKMStatus()">
+                        <div class="status-indicator"></div>
+                        <button class="btn-delete-row" onclick="hapusMapel(this)"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                rowCounter = 1;
+                document.getElementById('resultSection').style.display = 'none';
+                document.getElementById('kkmInput').value = 75;
+                localStorage.removeItem('nilaiku_data');
+                document.getElementById('statNilai').textContent = '0.00';
+                document.getElementById('statMapel').textContent = '0';
+                document.getElementById('statMax').textContent = '0';
+                document.getElementById('statMin').textContent = '0';
+                document.getElementById('quickStatus').innerHTML = '<span>Belum dihitung</span>';
+                document.getElementById('achievementBadges').innerHTML = '<div style="color: var(--font-gray); font-size: 0.7rem;">Hitung untuk membuka!</div>';
+                if (quickChartInstance) quickChartInstance.destroy();
+                showToast('Data dihapus!', 'info');
+            }
+        }
+
+        function exportPDF() {
+            const rataRata = document.getElementById('statNilai').textContent;
+            if (rataRata === '0.00') {
+                showToast('Hitung nilai dulu!', 'error');
+                return;
+            }
+            
+            showToast('Membuat PDF...', 'info');
+            
+            const rows = document.querySelectorAll('.table-row');
+            const tanggal = new Date().toLocaleDateString('id-ID');
+            
+            let tableHTML = `
+                <div style="margin: 20px 0; padding: 15px; background: #F9F9FF;">
+                    <p style="margin: 5px 0;"><strong>Tanggal:</strong> ${tanggal}</p>
+                    <p style="margin: 5px 0;"><strong>KKM:</strong> ${document.getElementById('kkmInput').value}</p>
+                </div>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="background: #FAB700;">
+                        <th style="padding: 10px; border: 1px solid #ddd;">No</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Mata Pelajaran</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Nilai</th>
+                    </tr>
+            `;
+            
+            rows.forEach((row, index) => {
+                const nama = row.querySelector('.mapel-nama').value;
+                const nilai = row.querySelector('.mapel-nilai').value;
+                if (nama && nilai) {
+                    tableHTML += `
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${index + 1}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${nama}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${nilai}</td>
+                        </tr>
+                    `;
+                }
+            });
+            tableHTML += '</table>';
+            
+            const summaryHTML = `
+                <div style="background: #FAB700; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h2>📊 Ringkasan</h2>
+                    <p><strong>Rata-Rata:</strong> ${rataRata}</p>
+                    <p><strong>Total Mapel:</strong> ${document.getElementById('statMapel').textContent}</p>
+                    <p><strong>Nilai Tertinggi:</strong> ${document.getElementById('statMax').textContent}</p>
+                    <p><strong>Nilai Terendah:</strong> ${document.getElementById('statMin').textContent}</p>
+                    <p><strong>Status:</strong> ${document.getElementById('quickStatus').textContent}</p>
+                </div>
+            `;
+            
+            document.getElementById('pdfData').innerHTML = summaryHTML + tableHTML;
+            const element = document.getElementById('pdfContent');
+            element.style.display = 'block';
+            
+            const opt = {
+                margin: 10,
+                filename: `Nilai_${new Date().getTime()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.display = 'none';
+                showToast('PDF berhasil diunduh!', 'success');
+            }).catch(() => {
+                element.style.display = 'none';
+                showToast('Gagal membuat PDF', 'error');
+            });
+        }
+
+        function shareResults() {
+            const rataRata = document.getElementById('statNilai').textContent;
+            if (rataRata === '0.00') {
+                showToast('Hitung nilai dulu!', 'error');
+                return;
+            }
+            
+            const text = `📚 Hasil Analisis NilaiKu 📊
+
+⭐ Rata-Rata: ${rataRata}
+📖 Total Mapel: ${document.getElementById('statMapel').textContent}
+🏆 Nilai Tertinggi: ${document.getElementById('statMax').textContent}
+📉 Nilai Terendah: ${document.getElementById('statMin').textContent}
+
+#PrestasiAkademik #NilaiKu`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Hasil Nilai - NilaiKu',
+                    text: text
+                })
+                .then(() => showToast('Berhasil dibagikan!', 'success'))
+                .catch(() => copyToClipboard(text));
+            } else {
+                copyToClipboard(text);
+            }
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('Teks disalin!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin', 'error');
+            }
+            
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
